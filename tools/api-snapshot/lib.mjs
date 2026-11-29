@@ -154,11 +154,19 @@ export class Snapshot {
     let buf;
     for (let attempt = 0; ; attempt++) {
       let body;
-      if (opts.json !== undefined) {
-        headers['Content-Type'] = 'application/json';
-        body = JSON.stringify(this.resolve(opts.json));
-      } else if (opts.form) {
-        body = this.buildForm(opts.form);
+      try {
+        if (opts.json !== undefined) {
+          headers['Content-Type'] = 'application/json';
+          body = JSON.stringify(this.resolve(opts.json));
+        } else if (opts.form) {
+          body = this.buildForm(opts.form);
+        }
+      } catch (e) {
+        // A reference in the body was never captured (an earlier step failed): record, don't crash.
+        record.error = `not sent: ${e.message}`;
+        this.records.push(record);
+        console.log(`  SKIP ${id}: ${e.message}`);
+        return { status: 0, json: null };
       }
       res = await fetch(url, { method, headers, body, redirect: 'manual' });
       buf = Buffer.from(await res.arrayBuffer());
