@@ -2,6 +2,9 @@
 
 namespace Tests\Unit;
 
+use Database\Factories\ForumFactory;
+use Database\Factories\UserFactory;
+
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\User;
@@ -22,7 +25,7 @@ class PostTest extends TestCase
 	        'body'  => '# Post body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
 
         $this
             ->json('POST', '/api/forum/' . $forum['uuid'] . '/post', $data)
@@ -36,8 +39,8 @@ class PostTest extends TestCase
             'body'  => '# Post body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $this
             ->actingAs($user, 'sanctum')
@@ -52,8 +55,8 @@ class PostTest extends TestCase
             'body'  => '# Post body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 4);
 
@@ -95,8 +98,8 @@ class PostTest extends TestCase
             'body'  => '# Post body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -134,8 +137,8 @@ class PostTest extends TestCase
     }
 
     public function testGetAllPosts() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 2);
 
@@ -193,8 +196,8 @@ class PostTest extends TestCase
             'body'  => '# Updated post body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $post = (new Post)
             ->fill(['title' => 'hello', 'body' => 'hello again'])
@@ -243,8 +246,8 @@ class PostTest extends TestCase
     }
 
     public function testDeletePostAsOwner() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $post = (new Post)
             ->fill(['title' => 'hello', 'body' => 'hello again'])
@@ -270,8 +273,8 @@ class PostTest extends TestCase
     }
 
     public function testDeletePostAsModerator() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $post = (new Post)
             ->fill(['title' => 'hello', 'body' => 'hello again'])

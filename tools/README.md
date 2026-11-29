@@ -29,6 +29,24 @@ The DB connection is used only to read activation/password-reset tokens (normall
 deterministic colours on seeded rows, to work around the legacy user-role bug (see snapshot.mjs), and to age
 one reset token. Step ids are the alignment key: append new steps, never rename existing ones.
 
+Second baseline: `api-snapshot/baseline/laravel13-approved.json` is the Laravel 13 run with all approved
+fixes (B1, B8, B9, S1, decisions 5–6). Compare future backend changes against it; it differs from the legacy
+baseline only by those fixes, B10, and number-typed fields (decision 7).
+
+`compare-routes.mjs` diffs two `php artisan route:list --json -v` exports (method, uri, action, middleware).
+
+## PHPUnit
+Tests run against a dedicated MySQL database (`rfab_test`), not sqlite:
+```bash
+docker compose build rfab-web
+docker run --rm --network rollespilsfabrikken_backend_default -e DB_HOST=rfab-db -e DB_DATABASE=rfab_test \
+  -e SCOUT_DRIVER=null rollespilsfabrikken_backend-rfab-web \
+  sh -c 'php artisan migrate:fresh --force && vendor/bin/phpunit'
+```
+(Create the database once: `CREATE DATABASE rfab_test; GRANT ALL ON rfab_test.* TO 'rfab'@'%';`.)
+Status after the port: 44 tests, 6 skipped. Those six EventTest tests target the pre-2020 event API and never
+passed on Laravel 7 either.
+
 ## Running the legacy stack
 `docker compose up -d --build` with a local `.env` (DB_HOST=db, DB_USERNAME≠root, SCOUT_DRIVER=tntsearch,
 MAIL_DRIVER=log, QUEUE_CONNECTION=sync, APP_DEBUG=false). The legacy `Dockerfile` points apt at

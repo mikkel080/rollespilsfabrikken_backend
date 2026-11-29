@@ -2,6 +2,10 @@
 
 namespace Tests\Unit;
 
+use Database\Factories\ForumFactory;
+use Database\Factories\PostFactory;
+use Database\Factories\UserFactory;
+
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\User;
@@ -21,8 +25,8 @@ class CommentTest extends TestCase
             'body'  => '# Comment body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
+        $forum = ForumFactory::new()->withPost()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
 
         $this
             ->json('POST', '/api/forum/' . $forum['uuid'] . '/post/' . $post['uuid'] . '/comment', $data)
@@ -35,9 +39,9 @@ class CommentTest extends TestCase
             'body'  => '# Comment body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
+        $user = UserFactory::new()->create();
 
         $this
             ->actingAs($user, 'sanctum')
@@ -51,9 +55,9 @@ class CommentTest extends TestCase
             'body'  => '# Comment body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 3);
 
@@ -71,8 +75,8 @@ class CommentTest extends TestCase
     }
 
     public function  testCreateSubCommentWithRoles() {
-        $forum = factory(Forum::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
+        $forum = ForumFactory::new()->withPost()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
         $comment = $post->comments()->first();
 
         $data = [
@@ -80,7 +84,7 @@ class CommentTest extends TestCase
             'parent_id' => $comment['uuid'],
         ];
 
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 3);
 
@@ -103,9 +107,9 @@ class CommentTest extends TestCase
             'body'  => '# Comment body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -124,9 +128,9 @@ class CommentTest extends TestCase
     }
 
     public function testGetAllComments() {
-        $forum = factory(Forum::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 2);
 
@@ -144,9 +148,9 @@ class CommentTest extends TestCase
             'body'  => '# Updated comment body\n## This\n### Is\nFor\n- Unit\n- Testing'
         ];
 
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
 
         $comment = $post->comments()->first();
         $comment->user_id = $user['id'];
@@ -174,9 +178,9 @@ class CommentTest extends TestCase
     }
 
     public function testDeleteCommentAsOwner() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
         $comment = $post->comments()->first();
         $comment->user_id = $user['id'];
         $comment->save();
@@ -193,9 +197,9 @@ class CommentTest extends TestCase
     }
 
     public function testDeleteCommentAsModerator() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
-        $post  = factory(Post::class)->create(['forum_id' => $forum['id']]);
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
+        $post  = PostFactory::new()->withComment()->create(['forum_id' => $forum['id']]);
         $comment = $post->comments()->first();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 5);

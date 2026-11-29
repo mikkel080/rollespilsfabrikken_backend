@@ -2,6 +2,9 @@
 
 namespace Tests\Unit;
 
+use Database\Factories\ForumFactory;
+use Database\Factories\UserFactory;
+
 use App\Models\Forum;
 use App\Models\User;
 use Tests\Helpers\TestHelper;
@@ -30,7 +33,7 @@ class ForumTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $this
             ->actingAs($user, 'sanctum')->json('POST', '/api/forum/', $data)
@@ -45,7 +48,7 @@ class ForumTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $this
             ->actingAs($user, 'sanctum')->json('POST', '/api/forum/', $data)
@@ -60,7 +63,7 @@ class ForumTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -96,8 +99,8 @@ class ForumTest extends TestCase
     }
 
     public function testGetForumAsAdmin() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -129,8 +132,8 @@ class ForumTest extends TestCase
     }
 
     public function testGetAllForumsAsAdmin() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -178,8 +181,8 @@ class ForumTest extends TestCase
     }
 
     public function testGetAllForumsAsUser() {
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 2);
 
@@ -232,8 +235,8 @@ class ForumTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $forum['obj_id'], 6);
 
@@ -275,8 +278,8 @@ class ForumTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $forum = factory(Forum::class)->create();
-        $user = factory(User::class)->create();
+        $forum = ForumFactory::new()->withPost()->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -313,7 +316,7 @@ class ForumTest extends TestCase
     }
 
     public function testDeleteForum() {
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
