@@ -40,7 +40,7 @@ class CommentPolicy
      */
     public function view(User $user, Comment $comment)
     {
-        return (new PolicyHelper())->checkLevel($user,  $comment->forum()['obj_id'], 2);
+        return (new PolicyHelper())->checkLevel($user,  $comment->forum['obj_id'], 2);
     }
 
     /**
@@ -143,6 +143,6 @@ class CommentPolicy
      */
     public function forceDelete(User $user, Comment $comment)
     {
-        return (new PolicyHelper())->checkLevel($user,  $comment->forum()['obj_id'], 5);
+        return (new PolicyHelper())->checkLevel($user,  $comment->forum['obj_id'], 5);
     }
 }
