@@ -1,0 +1,667 @@
+[
+  {
+    "method": "GET|HEAD",
+    "uri": "/",
+    "name": null,
+    "action": "Closure",
+    "middleware": "App\\Http\\Middleware\\EncryptCookies\nIlluminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse\nIlluminate\\Session\\Middleware\\StartSession\nIlluminate\\View\\Middleware\\ShareErrorsFromSession\nApp\\Http\\Middleware\\VerifyCsrfToken\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/activate/{token}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\AuthController@activate",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/auth/calendar/{calendar}/level/{level}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@calendarDelete",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/calendar/{calendar}/level/{level}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@calendarAdd",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/calendar/{calendar}/permission",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionController@calendarIndex",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/auth/forum/{forum}/level/{level}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@forumDelete",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/forum/{forum}/level/{level}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@forumAdd",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/forum/{forum}/permission",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionController@forumIndex",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/login",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\AuthController@login",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/logout",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\AuthController@logout",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/password/find/{token}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PasswordResetController@find",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/password/forgot",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PasswordResetController@create",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/password/reset",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PasswordResetController@reset",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/permission",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/permission/{permission}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/permission/{permission}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@permissionAdd",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/auth/permission/{permission}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@permissionDelete",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/resend-email",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\AuthController@resendEmail",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/role",
+    "name": "role.index",
+    "action": "App\\Http\\Controllers\\Auth\\RoleController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/role",
+    "name": "role.store",
+    "action": "App\\Http\\Controllers\\Auth\\RoleController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/role/create",
+    "name": "role.create",
+    "action": "App\\Http\\Controllers\\Auth\\RoleController@create",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/auth/role/{role}",
+    "name": "role.update",
+    "action": "App\\Http\\Controllers\\Auth\\RoleController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/auth/role/{role}",
+    "name": "role.destroy",
+    "action": "App\\Http\\Controllers\\Auth\\RoleController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/role/{role}",
+    "name": "role.show",
+    "action": "App\\Http\\Controllers\\Auth\\RoleController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/role/{role}/calendar/{calendar}/permission",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@calendarIndex",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/role/{role}/edit",
+    "name": "role.edit",
+    "action": "App\\Http\\Controllers\\Auth\\RoleController@edit",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/role/{role}/forum/{forum}/permission",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@forumIndex",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/auth/role/{role}/permission/{permission}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@roleDelete",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/role/{role}/permission/{permission}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@roleAdd",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/role/{role}/permissions",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@multiAdd",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/auth/role/{role}/permissions",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\PermissionRoleController@multiDelete",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/security-question",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\SecurityQuestionController@show",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/signup",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\AuthController@signup",
+    "middleware": "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/auth/user/{user}/role",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserRoleController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/auth/user/{user}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserRoleController@add",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/auth/user/{user}/role/{role}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserRoleController@delete",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/calendar",
+    "name": "calendar.index",
+    "action": "App\\Http\\Controllers\\Resources\\CalendarController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/calendar",
+    "name": "calendar.store",
+    "action": "App\\Http\\Controllers\\Resources\\CalendarController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/calendar/{calendar}",
+    "name": "calendar.destroy",
+    "action": "App\\Http\\Controllers\\Resources\\CalendarController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/calendar/{calendar}",
+    "name": "calendar.show",
+    "action": "App\\Http\\Controllers\\Resources\\CalendarController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/calendar/{calendar}",
+    "name": "calendar.update",
+    "action": "App\\Http\\Controllers\\Resources\\CalendarController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/calendar/{calendar}/event",
+    "name": "calendar.event.store",
+    "action": "App\\Http\\Controllers\\Resources\\EventController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/calendar/{calendar}/event",
+    "name": "calendar.event.index",
+    "action": "App\\Http\\Controllers\\Resources\\EventController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/calendar/{calendar}/event/check",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\EventController@check",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/calendar/{calendar}/event/{event}",
+    "name": "calendar.event.show",
+    "action": "App\\Http\\Controllers\\Resources\\EventController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/calendar/{calendar}/event/{event}",
+    "name": "calendar.event.update",
+    "action": "App\\Http\\Controllers\\Resources\\EventController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/calendar/{calendar}/event/{event}",
+    "name": "calendar.event.destroy",
+    "action": "App\\Http\\Controllers\\Resources\\EventController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/events",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\EventController@all",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum",
+    "name": "forum.store",
+    "action": "App\\Http\\Controllers\\Resources\\ForumController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum",
+    "name": "forum.index",
+    "action": "App\\Http\\Controllers\\Resources\\ForumController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum/{forum}",
+    "name": "forum.show",
+    "action": "App\\Http\\Controllers\\Resources\\ForumController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/forum/{forum}",
+    "name": "forum.update",
+    "action": "App\\Http\\Controllers\\Resources\\ForumController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/forum/{forum}",
+    "name": "forum.destroy",
+    "action": "App\\Http\\Controllers\\Resources\\ForumController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum/{forum}/post",
+    "name": "forum.post.index",
+    "action": "App\\Http\\Controllers\\Resources\\PostController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum/{forum}/post",
+    "name": "forum.post.store",
+    "action": "App\\Http\\Controllers\\Resources\\PostController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum/{forum}/post/{post}",
+    "name": "forum.post.show",
+    "action": "App\\Http\\Controllers\\Resources\\PostController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/forum/{forum}/post/{post}",
+    "name": "forum.post.update",
+    "action": "App\\Http\\Controllers\\Resources\\PostController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/forum/{forum}/post/{post}",
+    "name": "forum.post.destroy",
+    "action": "App\\Http\\Controllers\\Resources\\PostController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum/{forum}/post/{post}/comment",
+    "name": "forum.post.comment.index",
+    "action": "App\\Http\\Controllers\\Resources\\CommentController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum/{forum}/post/{post}/comment",
+    "name": "forum.post.comment.store",
+    "action": "App\\Http\\Controllers\\Resources\\CommentController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/forum/{forum}/post/{post}/comment/{comment}",
+    "name": "forum.post.comment.destroy",
+    "action": "App\\Http\\Controllers\\Resources\\CommentController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/forum/{forum}/post/{post}/comment/{comment}",
+    "name": "forum.post.comment.update",
+    "action": "App\\Http\\Controllers\\Resources\\CommentController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum/{forum}/post/{post}/comment/{comment}",
+    "name": "forum.post.comment.show",
+    "action": "App\\Http\\Controllers\\Resources\\CommentController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum/{forum}/post/{post}/comment/{comment}/file",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\CommentFileController@file",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum/{forum}/post/{post}/comment/{comment}/file/{file}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\CommentFileController@getFile",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum/{forum}/post/{post}/comment/{comment}/pin",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\CommentController@pin",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum/{forum}/post/{post}/file",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\PostFileController@file",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/forum/{forum}/post/{post}/file/{file}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\PostFileController@getFile",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum/{forum}/post/{post}/lock",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\PostAttributeController@lock",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/forum/{forum}/post/{post}/pin",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\PostAttributeController@pin",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT",
+    "uri": "api/forum/{forum}/priority",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\ForumPriorityController@priority",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT",
+    "uri": "api/forums/priorities",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\ForumPriorityController@priorities",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/post",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Resources\\PostController@newest",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/resource",
+    "name": "resource.index",
+    "action": "App\\Http\\Controllers\\Resources\\ResourceController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/resource",
+    "name": "resource.store",
+    "action": "App\\Http\\Controllers\\Resources\\ResourceController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/resource/{resource}",
+    "name": "resource.show",
+    "action": "App\\Http\\Controllers\\Resources\\ResourceController@show",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/resource/{resource}",
+    "name": "resource.update",
+    "action": "App\\Http\\Controllers\\Resources\\ResourceController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/resource/{resource}",
+    "name": "resource.destroy",
+    "action": "App\\Http\\Controllers\\Resources\\ResourceController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/securityQuestion",
+    "name": "securityQuestion.index",
+    "action": "App\\Http\\Controllers\\Auth\\SecurityQuestionController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/securityQuestion",
+    "name": "securityQuestion.store",
+    "action": "App\\Http\\Controllers\\Auth\\SecurityQuestionController@store",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PUT|PATCH",
+    "uri": "api/securityQuestion/{securityQuestion}",
+    "name": "securityQuestion.update",
+    "action": "App\\Http\\Controllers\\Auth\\SecurityQuestionController@update",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/securityQuestion/{securityQuestion}",
+    "name": "securityQuestion.destroy",
+    "action": "App\\Http\\Controllers\\Auth\\SecurityQuestionController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/user",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@destroySelf",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/user",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@user",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/user/avatar",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@avatar",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/user/index",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@index",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/user/token",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@indexTokens",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/user/token/{token}/revoke",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@revokeToken",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "PATCH",
+    "uri": "api/user/username",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@updateUsername",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/user/{user}",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@destroy",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/user/{user}/ban",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserAttributeController@ban",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/user/{user}/clear",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@clear",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/user/{user}/op",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserAttributeController@op",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "POST",
+    "uri": "api/user/{user}/reset",
+    "name": null,
+    "action": "App\\Http\\Controllers\\Auth\\UserController@reset",
+    "middleware": "App\\Http\\Middleware\\Authenticate:sanctum\nIlluminate\\Routing\\Middleware\\ThrottleRequests:60,1\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "sanctum/csrf-cookie",
+    "name": null,
+    "action": "Laravel\\Sanctum\\Http\\Controllers\\CsrfCookieController@show",
+    "middleware": "App\\Http\\Middleware\\EncryptCookies\nIlluminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse\nIlluminate\\Session\\Middleware\\StartSession\nIlluminate\\View\\Middleware\\ShareErrorsFromSession\nApp\\Http\\Middleware\\VerifyCsrfToken\nIlluminate\\Routing\\Middleware\\SubstituteBindings"
+  }
+]
