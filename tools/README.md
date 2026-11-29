@@ -1,6 +1,12 @@
-# Upgrade tooling (Phase 0)
+# Upgrade tooling
 
 Tools that prove the Laravel/PHP upgrade changes nothing for users. See the project plan in `../../CLAUDE.md`.
+
+Phase 3 (deployment):
+- `release/`: builds and smoke-tests the one archive that goes to the server (see `release/README.md`).
+- `prod-copy/`: rehearses the upgrade on a local copy of production: old and new app side by side, every read-only
+  endpoint and attachment compared (see `prod-copy/README.md`).
+- The cutover itself: `../docs/CUTOVER.md` (runbook with staging, rollback).
 
 ## `prod-facts/`: production fact-finder (read-only)
 Upload `prod-facts/prod-facts.php` to the Laravel root on the server, run `php prod-facts.php > prod-facts.txt`,

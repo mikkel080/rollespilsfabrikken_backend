@@ -1,14 +1,24 @@
 # Rollespilsfabrikken backend
 
-## Frontend deployment
-First build the frontend locally, using node version 16: https://github.com/avborup/rollespilsfabrikken-forum-calendar-frontend
+Laravel 13 JSON API (PHP 8.4) for Rollespilsfabrikken's forum and calendar. The Vue 3 frontend lives in its own
+repository (https://github.com/avborup/rollespilsfabrikken-forum-calendar-frontend) and is served from this app's
+`public/` folder.
 
-Then logon to the Simply.com dashboard and navigate to the forum.rollespilsfabrikken/public folder, here you shall insert the contents of the dist folder of the build.
+## Local development
+`docker compose up -d --build` with a local, untracked `.env` (see `.env.example`): API on http://localhost:8000,
+Percona Server 8.4 on port 3306. Testing and parity tooling: `tools/README.md`.
 
-This can be done with FTP and with a zip file.
+## Deployment
+Build one release archive (backend + built frontend, with `welcome.blade.php` generated from the built
+`index.html`) and smoke-test it locally:
 
-After the above copy the contents of the built index.html file into welcome.blade.php in the forum.rollespilsfabrikken.dk/resources/views folder.
+```bash
+bash tools/release/build-release.sh
+bash tools/release/smoke-release.sh ../releases/rfab-release-<stamp>.tar.gz
+```
 
-Go to SSH, navigate to forum.rollespilsfabrikken.dk folder and run `php artisan view:cache`
+Then follow `docs/CUTOVER.md` on the server (Simply.com, SSH): unpack next to the site, move `storage/` and `.env`
+over, swap, migrate, rebuild the search indexes, cache. The server needs PHP 8.4 on the web and on the command line
+(cron runs `artisan schedule:run` every minute, which also works through the mail queue).
 
-Deployed!
+Never run `php artisan key:generate` on the server: uploaded attachments are encrypted with the production `APP_KEY`.
