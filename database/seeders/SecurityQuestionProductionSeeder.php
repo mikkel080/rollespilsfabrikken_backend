@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use App\Models\Obj;
 use App\Models\SecurityQuestion;
 use Illuminate\Database\Seeder;
@@ -8,6 +10,8 @@ use Faker\Generator;
 
 class SecurityQuestionProductionSeeder extends Seeder
 {
+    private $faker; // was a dynamic property (deprecated since PHP 8.2)
+
     private function create($question, $answer) {
         (new SecurityQuestion())
             ->fill([

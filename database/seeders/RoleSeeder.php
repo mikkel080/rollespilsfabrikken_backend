@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use Illuminate\Database\Seeder;
 
 class RoleSeeder extends Seeder
@@ -12,7 +14,7 @@ class RoleSeeder extends Seeder
      */
     public function run()
     {
-        factory(App\Models\Role::class, 20)
+        \Database\Factories\RoleFactory::new()->count(20)
             ->create()
             ->each(function ($role) {
                 $nums = array(1);
@@ -23,7 +25,7 @@ class RoleSeeder extends Seeder
                         $num = rand(1,110);
                     }
 
-                    (new App\Models\RolePerm)->create([
+                    (new \App\Models\RolePerm)->create([
                         'role_id' => $role['id'],
                         'permission_id' => $num
                     ]);

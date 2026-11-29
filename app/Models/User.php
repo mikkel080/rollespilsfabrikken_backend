@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Dyrynda\Database\Casts\EfficientUuid;
-use Dyrynda\Database\Support\GeneratesUuid;
+use App\Support\Uuid\EfficientUuid;
+use App\Support\Uuid\GeneratesUuid;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\User as Authenticatable;

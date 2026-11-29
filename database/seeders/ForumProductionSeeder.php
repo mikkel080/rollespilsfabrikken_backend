@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use App\Models\Forum;
 use App\Models\Obj;
 use Illuminate\Database\Seeder;

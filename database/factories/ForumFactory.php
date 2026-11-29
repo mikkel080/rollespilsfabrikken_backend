@@ -1,27 +1,33 @@
 <?php
 
-/** @var Factory $factory */
+namespace Database\Factories;
 
 use App\Models\Forum;
-use Faker\Generator as Faker;
-use Illuminate\Database\Eloquent\Factory;
+use App\Models\Obj;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
+/**
+ * Creating a Forum makes ForumObserver add its 5 permission levels.
+ *
+ * @extends Factory<Forum>
+ */
+class ForumFactory extends Factory
+{
+    protected $model = Forum::class;
 
-$factory->define(Forum::class, function (Faker $faker) {
-    return [
-        'title' => $faker->streetName,
-        'description' => $faker->text(200),
-        'colour' => $faker->hexColor,
-        'obj_id' => function() {
-            return (new App\Models\Obj)->create([
-                'type' => 'forum'
-            ])['id'];
-        }
-    ];
-});
+    public function definition(): array
+    {
+        return [
+            'title' => $this->faker->streetName(),
+            'description' => $this->faker->text(200),
+            'colour' => $this->faker->hexColor(),
+            'obj_id' => fn () => Obj::create(['type' => 'forum'])->id,
+        ];
+    }
 
-$factory->afterCreating(App\Models\Forum::class, function ($forum, $faker) {
-    factory(App\Models\Post::class, 1)->create([
-        'forum_id' => $forum['id']
-    ]);
-});
+    /** The legacy factory always added one post (with one comment) to each forum. */
+    public function withPost(): static
+    {
+        return $this->afterCreating(fn (Forum $forum) => PostFactory::new()->withComment()->create(['forum_id' => $forum->id]));
+    }
+}

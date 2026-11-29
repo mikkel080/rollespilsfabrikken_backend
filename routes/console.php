@@ -1,18 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Facades\Schedule;
 
-/*
-|--------------------------------------------------------------------------
-| Console Routes
-|--------------------------------------------------------------------------
-|
-| This file is where you may define all of your Closure based console
-| commands. Each Closure is bound to a command instance allowing a
-| simple approach to interacting with each command's IO methods.
-|
-*/
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->describe('Display an inspiring quote');
+// Production runs `php artisan schedule:run` from cron every minute. This drains the
+// database queue (queued notifications) exactly as App\Console\Kernel did in Laravel 7.
+Schedule::command('queue:work --tries=3 --stop-when-empty')->everyMinute();

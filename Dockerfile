@@ -1,36 +1,35 @@
-FROM php:7.4-cli
+# PHP 8.4 + the extensions this app needs (mirrors production; see CLAUDE.md §5).
+FROM php:8.4-cli AS base
 
-COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-# php:7.4 images are Debian 11 (bullseye), which has been moved to archive.debian.org.
-# Needed only to rebuild the legacy stack for the Phase 0 golden master; Phase 1 replaces this file.
-RUN sed -i -e 's|deb.debian.org/debian-security|archive.debian.org/debian-security|g' \
-           -e 's|deb.debian.org/debian|archive.debian.org/debian|g' \
-           -e '/bullseye-updates/d' /etc/apt/sources.list \
-    && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
-
-RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
-    curl \
-    default-mysql-client \
-    libfreetype-dev \
-    libjpeg62-turbo-dev \
-    libzip-dev \
-    libpng-dev \
-    libmagickwand-dev \
-    && pecl install imagick-3.7.0 \
-    && docker-php-source extract \
-	&& docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install zip pdo pdo_mysql gd \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        unzip \
+        libfreetype-dev \
+        libjpeg62-turbo-dev \
+        libpng-dev \
+        libzip-dev \
+        libmagickwand-dev \
+    && pecl install imagick \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql gd zip \
     && docker-php-ext-enable imagick \
-	&& docker-php-source delete
-
-COPY . /var/www/html
+    && rm -rf /var/lib/apt/lists/* /tmp/pear
 
 WORKDIR /var/www/html
 
-RUN composer install
-RUN php artisan key:generate
+# Application image. Dependencies are installed before the source is copied so the
+# vendor layer is cached between code changes.
+FROM base AS app
 
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
+
+COPY . .
+RUN composer dump-autoload --optimize \
+    && php artisan package:discover --ansi
+
+# NOTE: APP_KEY comes from .env. Never generate it here: production attachments are
+# encrypted with the production key (CLAUDE.md §3).
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

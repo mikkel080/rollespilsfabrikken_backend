@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Dyrynda\Database\Casts\EfficientUuid;
-use Dyrynda\Database\Support\GeneratesUuid;
+use App\Support\Uuid\EfficientUuid;
+use App\Support\Uuid\GeneratesUuid;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
@@ -79,12 +79,6 @@ class Event extends Model
 
     public function meta()  {
         return $this->hasOne(EventMeta::class);
-    }
-
-    public function saveQuietly() {
-        return static::withoutEvents(function () {
-            return $this->save();
-        });
     }
 
     public function resources() {

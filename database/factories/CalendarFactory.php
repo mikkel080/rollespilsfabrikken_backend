@@ -1,25 +1,33 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
 use App\Models\Calendar;
-use Faker\Generator as Faker;
+use App\Models\Obj;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Calendar::class, function (Faker $faker) {
-    return [
-        'title' => $faker->streetName,
-        'description' => $faker->text(200),
-        'colour' => $faker->hexColor,
-        'obj_id' => function() {
-            return (new App\Models\Obj)->create([
-                'type' => 'calendar'
-            ])['id'];
-        }
-    ];
-});
+/**
+ * Creating a Calendar makes CalendarObserver add its 5 permission levels.
+ *
+ * @extends Factory<Calendar>
+ */
+class CalendarFactory extends Factory
+{
+    protected $model = Calendar::class;
 
-$factory->afterCreating(App\Models\Calendar::class, function ($calendar, $faker) {
-    factory(App\Models\Event::class, 1)->create([
-       'calendar_id' => $calendar['id']
-    ]);
-});
+    public function definition(): array
+    {
+        return [
+            'title' => $this->faker->streetName(),
+            'description' => $this->faker->text(200),
+            'colour' => $this->faker->hexColor(),
+            'obj_id' => fn () => Obj::create(['type' => 'calendar'])->id,
+        ];
+    }
+
+    /** The legacy factory added one event to each calendar. */
+    public function withEvent(): static
+    {
+        return $this->afterCreating(fn (Calendar $calendar) => EventFactory::new()->create(['calendar_id' => $calendar->id]));
+    }
+}

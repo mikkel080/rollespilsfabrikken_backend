@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Carbon\Carbon;
-use Dyrynda\Database\Casts\EfficientUuid;
-use Dyrynda\Database\Support\GeneratesUuid;
+use App\Support\Uuid\EfficientUuid;
+use App\Support\Uuid\GeneratesUuid;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
@@ -122,7 +122,8 @@ class Post extends Model
     }
 
     private function getDaysSince(string $date) : int {
-        return Carbon::createFromFormat('Y-m-d H:i:s', $date)->diffInDays(Carbon::now());
+        // Carbon 3 returns a signed float; Carbon 2 returned whole absolute days.
+        return (int) floor(abs(Carbon::createFromFormat('Y-m-d H:i:s', $date)->diffInDays(Carbon::now())));
     }
     private function calculateRelevance(int $relevance, int $daysPassed) : int {
         return ($relevance * $daysPassed) + $relevance;

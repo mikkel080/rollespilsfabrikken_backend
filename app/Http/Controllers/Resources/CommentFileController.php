@@ -67,6 +67,13 @@ class CommentFileController extends Controller
             ], 500);
         }
 
+        // Flysystem 3 returns null for a missing file instead of throwing FileNotFoundException.
+        if ($contents === null) {
+            return response()->json([
+                'message' => 'Could not find file, it might have been deleted'
+            ], 404);
+        }
+
         $decrypted = decrypt($contents);
 
         return response()->make($decrypted, 200, array(

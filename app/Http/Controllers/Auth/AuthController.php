@@ -58,7 +58,8 @@ class AuthController extends Controller
             ->setTheme('forum')
             ->create($user->username)
             ->getImageObject()
-            ->encode('png');
+            ->encode(new \Intervention\Image\Encoders\PngEncoder())
+            ->toString();
 
         Storage::disk('local')->put('public/avatars/' . $user->uuid . '/avatar.png', (string) $avatar);
 

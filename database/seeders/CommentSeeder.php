@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +14,7 @@ class CommentSeeder extends Seeder
      */
     public function run()
     {
-        factory(App\Models\Comment::class, 100)->create([
+        \Database\Factories\CommentFactory::new()->count(100)->create([
             'post_id' => 2
         ])->each(function ($comment) {
             $ids = DB::table('comments')
@@ -27,7 +29,7 @@ class CommentSeeder extends Seeder
             $comment->save();
         });
 
-        factory(App\Models\Comment::class, 100)->create([
+        \Database\Factories\CommentFactory::new()->count(100)->create([
             'post_id' => 2
         ])->each(function ($comment) {
             $ids = DB::table('comments')

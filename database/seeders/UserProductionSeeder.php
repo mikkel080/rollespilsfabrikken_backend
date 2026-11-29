@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -27,14 +29,15 @@ class UserProductionSeeder extends Seeder
         $user->refresh();
         $user->active = 1;
         $user->super_user = 1;
-        $user->email_verified_at = Carbon\Carbon::now();
+        $user->email_verified_at = \Carbon\Carbon::now();
 
         $user->save();
 
         $avatar = (new Avatar)
             ->create($user->username)
             ->getImageObject()
-            ->encode('png');
+            ->encode(new \Intervention\Image\Encoders\PngEncoder())
+            ->toString();
 
         Storage::disk('local')->put('public/avatars/' . $user->uuid . '/avatar.png', (string) $avatar);
     }

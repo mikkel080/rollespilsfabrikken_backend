@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -11,7 +13,7 @@ class UserSeeder extends Seeder
      */
     public function run()
     {
-        factory(App\Models\User::class, 50)
+        \Database\Factories\UserFactory::new()->count(50)
             ->create()
             ->each(function ($user) {
                 $nums = array(1);
@@ -22,7 +24,7 @@ class UserSeeder extends Seeder
                         $num = rand(1,20);
                     }
 
-                    (new App\Models\UserRole)->create([
+                    (new \App\Models\UserRole)->create([
                         'user_id' => $user['id'],
                         'role_id' => $num
                     ]);

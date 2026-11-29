@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Dyrynda\Database\Casts\EfficientUuid;
+use App\Support\Uuid\EfficientUuid;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
-use Dyrynda\Database\Support\GeneratesUuid;
+use App\Support\Uuid\GeneratesUuid;
 
 /**
  * Class Calendar
