@@ -33,7 +33,9 @@ return [
 
     'rtl' => false,
 
-    'fonts' => [__DIR__ . '../../public/fonts/SourceSansPro/SourceSansPro-Regular.ttf'],
+    // Decision 6: this used to be __DIR__ . '../../public/...' (missing "/"), which never existed,
+    // so avatars fell back to the default font. New avatars now use Source Sans Pro as intended.
+    'fonts' => [base_path('public/fonts/SourceSansPro/SourceSansPro-Regular.ttf')],
 
     'foregrounds' => [
         '#FFFFFF',
