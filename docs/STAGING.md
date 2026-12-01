@@ -4,7 +4,7 @@ A full test of the new version on the real server, with a copy of the production
 (`docs/CUTOVER.md`). The live forum is not touched: staging has its own folder, database and PHP 8.4 setting, and it
 sends **no mail** (mail goes to its log file).
 
-Staging holds a copy of all members' data: keep it only as long as you test, then delete it (step 11).
+Staging holds a copy of all members' data: keep it only as long as you test, then delete it (step 12).
 
 ## Before you start
 
@@ -159,6 +159,8 @@ If anything goes wrong: `crontab ~/crontab.before-staging` restores the previous
   forum lists, a post with attachments (download one), write/edit/delete a post and a comment, pin, share links,
   the calendar (month view, create/edit/delete an event, also a recurring one), profile, the admin pages, the mobile view.
 - Queue: after writing a post, its search-index job runs within a minute: `tail -n 20 "$STG/storage/logs/queue.log"`.
+  Then `$PHP84 artisan queue:monitor database:default` shows `[0] OK` and `$PHP84 artisan queue:failed` shows
+  `No failed jobs found.` (run both in `$STG`).
 - Mail: on the login page use "Glemt password" for your own account; the mail appears in the log instead of being sent:
   `grep -n "Subject" "$STG/storage/logs/laravel.log" | tail -5`.
 - Errors: `grep -c "\.ERROR" "$STG/storage/logs/laravel.log"` (look at any with `tail -n 100`).

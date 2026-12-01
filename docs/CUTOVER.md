@@ -82,6 +82,8 @@ cp $SITE/.env ~/cutover-backup/env
 # 4. Move the data into the new release and close it too (PHP 8.4), so it is closed the moment it goes live.
 mv $SITE/storage $PARENT/$REL/storage
 rm -f $PARENT/$REL/storage/framework/down                        # the old version's maintenance flag
+mv $PARENT/$REL/storage/logs/queue.log $PARENT/$REL/storage/logs/queue-laravel7.log   # cron starts a fresh one
+                                                                 # (the old one is ~370 MB, one line a minute since 2020)
 mkdir -p $PARENT/$REL/storage/legacy-index
 mv $PARENT/$REL/storage/*.index $PARENT/$REL/storage/legacy-index/  # old search indexes, kept for a rollback
 cd $PARENT/$REL && $PHP84 artisan down --secret="<long random string>"
@@ -130,8 +132,8 @@ $PHP84 artisan up
   check the mail arrives. Check `storage/logs/laravel.log` during the first hour.
 - Ask a few members to log in (their existing logins stay valid; no one has to log in again).
 - Leave the forum's PHP setting in the control panel alone, whatever it shows (see the note at the top).
-- After a few weeks without problems: delete `forum.rollespilsfabrikken.dk.old`, `storage/legacy-index/` and the
-  backups on the server (keep your downloaded copies). Merge the upgrade branches into `master` in both repos so
+- After a few weeks without problems: delete `forum.rollespilsfabrikken.dk.old`, `storage/legacy-index/`,
+  `storage/logs/queue-laravel7.log` and the backups on the server (keep your downloaded copies). Merge the upgrade branches into `master` in both repos so
   GitHub matches what runs.
 
 ## D. Rollback
