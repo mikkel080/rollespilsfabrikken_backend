@@ -33,7 +33,7 @@ for path in /.env /.git/config /composer.json /artisan /server.php /storage/logs
   body="$(curl -s "$base$path")"
   check "GET $path is not served ($(code "$base$path"))" '[ "$(code "$base$path")" != 200 ] && ! grep -q "APP_KEY\|<?php" <<< "$body"'
 done
-powered="$(curl -sI "$base/api/user" | tr -d '\r' | grep -i '^x-powered-by:' | cut -d' ' -f2-)"
+powered="$(curl -sI -H "Accept: application/json" "$base/api/user" | tr -d '\r' | grep -i '^x-powered-by:' | cut -d' ' -f2-)"
 echo "       X-Powered-By: ${powered:-(not sent)}"
 
 if [ "$fail" = 0 ]; then echo "== ALL CHECKS PASSED"; else echo "== SOME CHECKS FAILED"; exit 1; fi
