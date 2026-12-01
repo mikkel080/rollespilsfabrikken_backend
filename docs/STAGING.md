@@ -69,18 +69,29 @@ grep "^AddType" "$STG/.htaccess"           # the release's own PHP 8.4 line (the
 ## 6. Copy production's files and database (SSH; production is only read)
 
 ```bash
-# Uploads, avatars (805 MB), plus the empty folders Laravel writes to.
+# Uploads, avatars (about 450 MB), plus the empty folders Laravel writes to.
 mkdir -p "$STG/storage"
 cp -a "$SITE/storage/app" "$STG/storage/app"
 mkdir -p "$STG/storage/framework/cache/data" "$STG/storage/framework/sessions" "$STG/storage/framework/views" "$STG/storage/logs"
+du -sh "$STG/storage/app"
 
-# Database: production's settings are in the forum's .env (DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD).
-grep -E '^DB_(HOST|DATABASE|USERNAME)=' "$SITE/.env"
-mysqldump --single-transaction --no-tablespaces -h <prod DB_HOST> -u <prod DB_USERNAME> -p <prod DB_DATABASE> > ~/stg-copy.sql
+# Database. envval reads a value from a .env file; it strips the Windows line ending (\r) and quotes that the
+# production .env has, which otherwise end up in the host name ("Unknown MySQL server host 'mysql75.unoeuro.com '").
+envval() { grep "^$2=" "$1" | tail -1 | cut -d= -f2- | tr -d '\r' | sed -E -e 's/^[[:space:]]+|[[:space:]]+$//g' -e 's/^"(.*)"$/\1/' -e "s/^'(.*)'\$/\1/"; }
+PROD_HOST=$(envval "$SITE/.env" DB_HOST); PROD_DB=$(envval "$SITE/.env" DB_DATABASE); PROD_USER=$(envval "$SITE/.env" DB_USERNAME)
+echo "prod: [$PROD_HOST] [$PROD_DB] [$PROD_USER]"        # no spaces inside the brackets
+MYSQL_PWD="$(envval "$SITE/.env" DB_PASSWORD)" mysqldump --single-transaction --no-tablespaces -h "$PROD_HOST" -u "$PROD_USER" "$PROD_DB" > ~/stg-copy.sql
 sed -i -e '/GTID_PURGED/d' -e '/SQL_LOG_BIN/d' ~/stg-copy.sql
-mysql -h <staging host> -u <staging user> -p <staging database> < ~/stg-copy.sql
+ls -la ~/stg-copy.sql; grep -c "INSERT INTO" ~/stg-copy.sql   # several MB, about 20 (one per table with data); STOP if 0 bytes
+
+# Load it into the staging database (from step 3). Refuses the production database.
+STG_HOST=<staging host>; STG_DB=<staging database>; STG_USER=<staging user>
+if [ "$STG_DB" = "$PROD_DB" ]; then echo "STOP: that is the production database"; else mysql -h "$STG_HOST" -u "$STG_USER" -p "$STG_DB" < ~/stg-copy.sql && echo "imported"; fi
+mysql -h "$STG_HOST" -u "$STG_USER" -p "$STG_DB" -e "SELECT (SELECT COUNT(*) FROM users) users, (SELECT COUNT(*) FROM posts) posts, (SELECT COUNT(*) FROM events) events, (SELECT COUNT(*) FROM files) files;"
 rm ~/stg-copy.sql
 ```
+On Simply.com, staging and production use the same database user on the same server; only `DB_DATABASE` separates
+them, so the checks above and in step 7 matter.
 
 ## 7. The staging `.env` (SSH)
 
@@ -95,14 +106,18 @@ set_env CORS_ALLOWED_ORIGINS https://test.rollespilsfabrikken.dk
 set_env MAIL_DRIVER log                                    # no mail to members from staging
 set_env MAIL_MAILER log
 set_env LOG_DEPRECATIONS_CHANNEL single
-nano .env                                                  # set DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD to the STAGING database
+set_env DB_HOST "$STG_HOST"; set_env DB_DATABASE "$STG_DB"; set_env DB_USERNAME "$STG_USER"
+# DB_PASSWORD: if the staging database uses the same user as production (usual on Simply.com), the copied password
+# is already right. Otherwise: nano .env and change DB_PASSWORD (in double quotes if it has #, spaces or $).
 ```
 
-**Safety check, must print two OKs before you continue:**
+**Safety check, must print three OKs before you continue** (it compares the values, ignoring line endings and quotes):
 
 ```bash
-[ "$(grep '^DB_DATABASE=' .env)" != "$(grep '^DB_DATABASE=' "$SITE/.env")" ] && echo "OK: own database" || echo "STOP: .env still points at the PRODUCTION database"
-[ "$(grep -cE '^MAIL_(DRIVER|MAILER)=log$' .env)" = 2 ] && echo "OK: mail goes to the log" || echo "STOP: mail is not set to log"
+[ -n "$(envval .env DB_DATABASE)" ] && [ "$(envval .env DB_DATABASE)" != "$(envval "$SITE/.env" DB_DATABASE)" ] \
+  && echo "OK: own database ($(envval .env DB_DATABASE))" || echo "STOP: .env points at the PRODUCTION database (or none)"
+[ "$(envval .env MAIL_DRIVER)" = log ] && [ "$(envval .env MAIL_MAILER)" = log ] && echo "OK: mail goes to the log" || echo "STOP: mail is not set to log"
+[ "$(grep -c '^DB_DATABASE=' .env)" = 1 ] && echo "OK: one DB_DATABASE line" || echo "STOP: DB_DATABASE appears more than once"
 ```
 
 ## 8. Upgrade steps (SSH, PHP 8.4; this is the rehearsal of the cutover's step B.7)
