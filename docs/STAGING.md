@@ -9,7 +9,7 @@ Staging holds a copy of all members' data: keep it only as long as you test, the
 ## Before you start
 
 - On your computer: a staging release built for this address and smoke-tested (run these in **Git Bash**; in PowerShell,
-  `bash` starts WSL instead, so use `& "C:Program FilesGitinash.exe" tools/release/...`):
+  `bash` starts WSL instead, so use `& "C:\Program Files\Git\bin\bash.exe" tools/release/...`):
 
   ```bash
   bash tools/release/build-release.sh --api-base-url https://test.rollespilsfabrikken.dk
