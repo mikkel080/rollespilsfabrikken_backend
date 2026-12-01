@@ -19,18 +19,20 @@ REL=rfab-release-<stamp>          # the release folder name
 ```
 
 > **Web root and PHP.** The site's web root is its folder (the Laravel root), not `public/`. The release brings its own
-> root `.htaccess`: files in `public/` are served from there, everything else goes to Laravel, nothing else is reachable,
-> and its first line `AddType application/x-httpd-php84 .php` selects PHP 8.4 for that folder (the account default is
-> 7.4 via `~/.phpversion`; this is the same line the control panel writes). So **the folder swap is the PHP switch**:
-> no control-panel step, and a rollback to the old folder (no such line) is back on 7.4 by itself.
-> **Don't change the forum's PHP version in the control panel**: it writes the folder's `.htaccess` (on staging the file
-> afterwards held only its one line). Unless the staging test in `docs/STAGING.md` step 11 shows it keeps the other
-> lines, that could remove the routing rules.
+> root `.htaccess`: files in `public/` are served from there, everything else goes to Laravel, nothing else is reachable.
+> **PHP versions:** since 2026-12-01 the account default is 8.4 (`~/.phpversion`), and the old forum is pinned to 7.4 by
+> `AddType application/x-httpd-php74 .php` in its root `.htaccess` (leave it there until the cutover). The release's
+> `.htaccess` has `AddType application/x-httpd-php84 .php`. So **the folder swap is the PHP switch** both ways: the new
+> folder runs 8.4, and a rollback brings back the old folder with its 7.4 line. No control-panel step.
+> **Don't change the forum's PHP version in the control panel**: on staging it kept the rest of the folder's `.htaccess`
+> but removed the `AddType` line and wrote none back. After the cutover that falls back to the default 8.4; before it,
+> the old forum would end up on 8.4, where Laravel 7 does not run.
 
 ## A. Before the day
 
 1. **S8 is done on the live site**: `APP_DEBUG=false`, `APP_ENV=production` in `$SITE/.env`.
 2. **PHP 8.4 on the command line** is `/usr/bin/php84` with all needed extensions (checked 2026-11-29).
+   The old forum still answers on 7.4: its root `.htaccess` starts with `AddType application/x-httpd-php74 .php`.
 3. **Rehearsal passed** (`tools/prod-copy/README.md`): 0 unexpected differences, 0 attachments failing only in the
    new version, Markdown differences on real posts reviewed.
 4. **Staging passed** (`docs/STAGING.md`), including the queue, a mail in the log and a manual click-through of CLAUDE.md §7.
@@ -88,7 +90,7 @@ mkdir -p $PARENT/$REL/storage/legacy-index
 mv $PARENT/$REL/storage/*.index $PARENT/$REL/storage/legacy-index/  # old search indexes, kept for a rollback
 cd $PARENT/$REL && $PHP84 artisan down --secret="<long random string>"
 
-# 5. Swap the folders. This also switches PHP: the new folder's .htaccess selects 8.4.
+# 5. Swap the folders. This also switches PHP: the old folder takes its 7.4 line with it; the new one runs 8.4.
 cd $PARENT && mv forum.rollespilsfabrikken.dk forum.rollespilsfabrikken.dk.old && mv $REL forum.rollespilsfabrikken.dk
 
 # 6. Check: the site answers 503 with Laravel 13's maintenance page (it only works on PHP 8, so this proves 8.4 is on).
@@ -151,7 +153,7 @@ rm -f $OLD/storage/framework/maintenance.php $OLD/storage/framework/down $OLD/st
 mv $OLD/storage/legacy-index/*.index $OLD/storage/
 (cd $OLD && $PHP74 artisan down)    # the old version's maintenance page
 cd $PARENT && mv forum.rollespilsfabrikken.dk $REL.failed && mv forum.rollespilsfabrikken.dk.old forum.rollespilsfabrikken.dk
-# The old folder's .htaccess has no PHP line, so it runs on the account's PHP 7.4 again.
+# The old folder's .htaccess still has its 7.4 line (AddType application/x-httpd-php74 .php), so it runs on 7.4 again.
 crontab ~/crontab.before-cutover && crontab -l   # cron back to /usr/local/bin/php (the list saved in B.9)
 cd $SITE && $PHP74 artisan cache:clear && $PHP74 artisan view:clear && $PHP74 artisan up
 ```

@@ -167,18 +167,13 @@ If anything goes wrong: `crontab ~/crontab.before-staging` restores the previous
 
 Everything you do here only changes the staging copy.
 
-## 11. Control-panel test (tells us whether the panel keeps other lines in `.htaccess`)
+## 11. Control-panel behaviour (tested 2026-12-01, nothing to do)
 
-The release's root `.htaccess` holds the routing rules **and** the PHP 8.4 line. The control panel writes this file when
-the PHP version changes; this test shows whether it keeps the rest. Do it after the tests above pass:
-
-```bash
-cp "$STG/.htaccess" ~/stg-htaccess-release      # backup of the release's file
-# Control panel: set test.rollespilsfabrikken.dk to PHP 8.3, then back to 8.4. Then:
-cat "$STG/.htaccess"                             # send me this output
-cp ~/stg-htaccess-release "$STG/.htaccess" && rm ~/stg-htaccess-release   # restore the release's file
-```
-If the output is only the `AddType` line, the panel replaced the whole file: never use it for the forum's PHP version.
+Setting test.rollespilsfabrikken.dk to PHP 8.3 and back to 8.4 in the control panel kept the routing rules in the root
+`.htaccess` but removed the release's `AddType application/x-httpd-php84 .php` line and wrote none back, so the folder
+fell back to the account default (then 7.4). Since then the account default is 8.4. If the line goes missing again,
+put it back after the comment block (`sed -i '4a AddType application/x-httpd-php84 .php' "$STG/.htaccess"`) and check
+with a PHP file in `public/` that prints `PHP_VERSION`.
 
 ## 12. Remove staging when you are done
 
