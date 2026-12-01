@@ -13,6 +13,15 @@
 # (tools/api-snapshot) and logs out again. Nothing on the server is involved.
 set -euo pipefail
 
+# In PowerShell, "bash" starts WSL, where Docker Desktop is usually not reachable (and the Windows checkout looks
+# different). These scripts are meant for Git Bash; stop early with the right command instead of failing halfway.
+if grep -qi microsoft /proc/version 2>/dev/null && ! docker info >/dev/null 2>&1; then
+  echo "ERROR: this is WSL (PowerShell's 'bash' starts WSL), and Docker is not reachable from it." >&2
+  echo "Run it with Git Bash instead. From PowerShell:" >&2
+  echo "  & 'C:\\Program Files\\Git\\bin\\bash.exe' $0 $*" >&2
+  exit 2
+fi
+
 backend="$(cd "$(dirname "$0")/../.." && pwd)"
 archive="$1"; shift
 port=8001

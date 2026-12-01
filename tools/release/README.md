@@ -13,6 +13,8 @@ bash tools/release/smoke-release.sh ../releases/rfab-release-<stamp>.tar.gz --ap
 bash tools/release/check-site.sh https://test.rollespilsfabrikken.dk                   # check a deployed site from outside
 ```
 
+- Run the scripts in **Git Bash**. In PowerShell, `bash` starts WSL, where Docker is usually not reachable; use
+  `& "C:Program FilesGitinash.exe" tools/release/build-release.sh ...` instead (the scripts stop with this hint).
 - Built from the committed `HEAD` of both repos (uncommitted changes are refused, or ignored with `--allow-dirty`).
 - Output: `../releases/rfab-release-<stamp>.tar.gz` (one top folder `rfab-release-<stamp>/`) and
   `rfab-release-<stamp>.manifest.txt` (commits, versions, archive checksum). `SHA256SUMS` inside the folder lets the

@@ -11,6 +11,15 @@
 # Needs: git, docker, tar, sha256sum. See tools/release/README.md and docs/CUTOVER.md.
 set -euo pipefail
 
+# In PowerShell, "bash" starts WSL, where Docker Desktop is usually not reachable (and the Windows checkout looks
+# different). These scripts are meant for Git Bash; stop early with the right command instead of failing halfway.
+if grep -qi microsoft /proc/version 2>/dev/null && ! docker info >/dev/null 2>&1; then
+  echo "ERROR: this is WSL (PowerShell's 'bash' starts WSL), and Docker is not reachable from it." >&2
+  echo "Run it with Git Bash instead. From PowerShell:" >&2
+  echo "  & 'C:\\Program Files\\Git\\bin\\bash.exe' $0 $*" >&2
+  exit 2
+fi
+
 backend="$(cd "$(dirname "$0")/../.." && pwd)"
 frontend="$backend/../rollespilsfabrikken-forum-calendar-frontend"
 out="$backend/../releases"
@@ -34,7 +43,8 @@ frontend="$(cd "$frontend" && pwd)"
 mkdir -p "$out"; out="$(cd "$out" && pwd)"
 
 for repo in "$backend" "$frontend"; do
-  if [ -n "$(git -C "$repo" status --porcelain)" ]; then
+  # autocrlf=true: line-ending-only differences (e.g. a Windows checkout seen from another git) are not changes.
+  if [ -n "$(git -C "$repo" -c core.autocrlf=true status --porcelain)" ]; then
     if [ "$allow_dirty" = 1 ]; then
       echo "WARNING: $repo has uncommitted changes; they are NOT in the release (built from HEAD)."
     else
