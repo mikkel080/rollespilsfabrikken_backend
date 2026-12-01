@@ -1,0 +1,16 @@
+{
+  "name": "rfab-api-snapshot",
+  "private": true,
+  "type": "module",
+  "description": "API golden master for the Laravel upgrade (CLAUDE.md Phase 0.4)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "snapshot": "node snapshot.mjs",
+    "compare": "node compare.mjs"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}

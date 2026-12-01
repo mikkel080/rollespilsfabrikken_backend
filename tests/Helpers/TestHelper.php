@@ -3,6 +3,8 @@
 
 namespace Tests\Helpers;
 
+use Database\Factories\RoleFactory;
+
 
 use App\Models\Role;
 use App\Models\User;
@@ -10,7 +12,7 @@ use App\Models\User;
 class TestHelper
 {
     public function giveUserPermission(User $user, $obj_id, $level) {
-        $role = factory(Role::class)->create();
+        $role = RoleFactory::new()->create();
 
         (new \App\Models\RolePerm)->create([
             'role_id' => $role['id'],

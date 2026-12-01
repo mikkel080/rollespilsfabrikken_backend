@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Dyrynda\Database\Casts\EfficientUuid;
-use Dyrynda\Database\Support\GeneratesUuid;
+use App\Support\Uuid\EfficientUuid;
+use App\Support\Uuid\GeneratesUuid;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
@@ -69,7 +69,11 @@ class Comment extends Model
     }
 
     public function forum() {
-        return $this->post->forum();
+        // comment -> post -> forum as a real relation. It used to be `$this->post->forum()`,
+        // which can't be eager-loaded: Laravel 13 restores loaded relations when it unserializes
+        // queued models, so Scout's queued MakeSearchable job failed for comments whose
+        // forum had been loaded (e.g. after pinning). Same Forum as before for $comment->forum.
+        return $this->hasOneThrough('App\Models\Forum', 'App\Models\Post', 'id', 'id', 'post_id', 'forum_id');
     }
 
     public function comments() {

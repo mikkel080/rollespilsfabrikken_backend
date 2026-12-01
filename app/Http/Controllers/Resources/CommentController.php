@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Resources;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Helpers\FileHelpers;
+use App\Http\Requests\API\Comment\Destroy;
 use App\Http\Requests\API\Comment\Index;
 use App\Http\Requests\API\Comment\Pin;
 use App\Http\Requests\API\Comment\Show;
@@ -145,7 +146,7 @@ class CommentController extends Controller
      * @param Comment $comment
      * @return JsonResponse
      */
-    public function destroy(Forum $forum, Post $post, Comment $comment)
+    public function destroy(Destroy $request, Forum $forum, Post $post, Comment $comment)
     {
         $comment->delete();
 

@@ -423,10 +423,11 @@ class EventController extends Controller
             $event->delete();
             $event->meta->delete();
         } else if (isset($data['only_this']) && ($data['only_this'] === true)){
-            // Check if there is an event instance on the given date
-            $event = EventHelpers::checkForEventInstance($event, $date->copy()->startOfDay()->timestamp);
+            // Check if there is an event instance on the given date.
+            // (Keep $event as the model: the code below copies its fields to the new event.)
+            $instance = EventHelpers::checkForEventInstance($event, $date->copy()->startOfDay()->timestamp);
 
-            if ($event == false) {
+            if ($instance == false) {
                 return response()->json([
                     'message' => 'There is no instance of this event on that date'
                 ], 404);

@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserRole;
 use Illuminate\Http\Request;
-use App\Http\Requests\Api\Auth\UserRole\Index;
-use App\Http\Requests\Api\Auth\UserRole\Delete;
-use App\Http\Requests\Api\Auth\UserRole\Add;
+use App\Http\Requests\API\Auth\UserRole\Index;
+use App\Http\Requests\API\Auth\UserRole\Delete;
+use App\Http\Requests\API\Auth\UserRole\Add;
 use App\Models\Role;
 use App\Http\Resources\Role\Role as RoleResource;
 

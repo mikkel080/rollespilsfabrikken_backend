@@ -168,6 +168,6 @@ class PostPolicy
      */
     public function forceDelete(User $user, Post $post)
     {
-        return (new PolicyHelper())->checkLevel($user,  $post->forum()['obj_id'], 5);
+        return (new PolicyHelper())->checkLevel($user,  $post->forum['obj_id'], 5);
     }
 }

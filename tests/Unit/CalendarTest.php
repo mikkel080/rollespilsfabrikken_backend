@@ -2,6 +2,9 @@
 
 namespace Tests\Unit;
 
+use Database\Factories\CalendarFactory;
+use Database\Factories\UserFactory;
+
 use App\Models\Calendar;
 use App\Models\User;
 use Tests\TestCase;
@@ -30,7 +33,7 @@ class CalendarTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $this
             ->actingAs($user, 'sanctum')
@@ -46,7 +49,7 @@ class CalendarTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $this
             ->actingAs($user, 'sanctum')
@@ -62,7 +65,7 @@ class CalendarTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -98,8 +101,8 @@ class CalendarTest extends TestCase
     }
 
     public function testGetAllCalendarsAsAdmin() {
-        $calendar = factory(Calendar::class)->create();
-        $user = factory(User::class)->create();
+        $calendar = CalendarFactory::new()->withEvent()->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -147,8 +150,8 @@ class CalendarTest extends TestCase
     }
 
     public function testGetAllCalendarsAsUser() {
-        $calendar = factory(Calendar::class)->create();
-        $user = factory(User::class)->create();
+        $calendar = CalendarFactory::new()->withEvent()->create();
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $calendar['obj_id'], 2);
 
@@ -201,8 +204,8 @@ class CalendarTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $calendar = factory(Calendar::class)->create();
-        $user = factory(User::class)->create();
+        $calendar = CalendarFactory::new()->withEvent()->create();
+        $user = UserFactory::new()->create();
 
         (new TestHelper())->giveUserPermission($user, $calendar['obj_id'], 6);
 
@@ -244,8 +247,8 @@ class CalendarTest extends TestCase
             'colour' => '#9448bc',
         ];
 
-        $calendar = factory(Calendar::class)->create();
-        $user = factory(User::class)->create();
+        $calendar = CalendarFactory::new()->withEvent()->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();
@@ -282,7 +285,7 @@ class CalendarTest extends TestCase
     }
 
     public function testDeleteCalendar() {
-        $user = factory(User::class)->create();
+        $user = UserFactory::new()->create();
 
         $user['super_user'] = 1;
         $user->save();

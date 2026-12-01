@@ -1,0 +1,28 @@
+# PHP 8.4 for this folder (the line Simply.com's control panel writes for 8.4). The account default is 8.4 too
+# (~/.phpversion, since 2026-12-01); this line keeps the forum on 8.4 if the default changes. Don't change the
+# forum's PHP version in the control panel: it edits this line (in a test it removed it and wrote none back).
+AddType application/x-httpd-php84 .php
+
+# Simply.com serves each (sub)domain from its own folder, which is this Laravel root, not public/.
+# Same behaviour as Laravel 7's root .htaccess + server.php (which Laravel 13 no longer has):
+# files that exist in public/ are served from there, everything else goes to Laravel's front controller.
+# Nothing outside public/ (.env, storage/, vendor/, config/) can be reached this way.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep the bearer token through the internal rewrite (as public/.htaccess does).
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Files in public/ (built frontend, icons, fonts, the storage link for avatars).
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Everything else: Laravel (the SPA shell at /, the API under /api).
+    RewriteRule ^ public/index.php [L]
+</IfModule>
+
+# Without mod_rewrite, serve nothing from this folder rather than expose it.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

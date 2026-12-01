@@ -1,16 +1,17 @@
-version: '3'
-
 services:
   rfab-web:
     depends_on:
       - rfab-db
-    build: .
+    build:
+      context: .
+      target: app
     ports:
       - 8000:8000
     links:
       - "rfab-db:db"
   rfab-db:
-    image: mysql:latest
+    # Same engine as production (prod-facts 2026-11-29: Percona Server 8.4.11-12).
+    image: percona/percona-server:8.4
     container_name: rfab-db
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
@@ -20,7 +21,6 @@ services:
     ports:
       - "${DB_PORT}:3306"
     volumes:
-      - rfab-dbdata:/var/lib/mysql
+      - rfab-dbdata-percona:/var/lib/mysql
 volumes:
-  rfab-dbdata:
-
+  rfab-dbdata-percona:

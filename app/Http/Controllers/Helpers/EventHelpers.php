@@ -111,7 +111,8 @@ class EventHelpers
 
         // Set the start time, without date, and define the event length in seconds
         $data['start'] = $start->copy()->toTimeString();
-        $data['event_length'] = $start->diffInSeconds($end);
+        // Carbon 3 returns a signed float; Carbon 2 returned absolute whole seconds.
+        $data['event_length'] = (int) abs($start->diffInSeconds($end));
 
         // Parse the recurrence data
         $metaData = [

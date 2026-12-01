@@ -21,7 +21,8 @@ class EventWithUser extends JsonResource
     public function toArray($request)
     {
         $event = (new \App\Models\Event)->find($this['id']);
-        $end = Carbon::createFromTimestamp($this['repeat_end'])->addDays(-1)->format('Y-m-d\TH:i:s.v\Z');
+        // Carbon 3 rejects null; a null repeat_end means "never ends" (formerly the 1969-12-31 sentinel below).
+        $end = $this['repeat_end'] === null ? null : Carbon::createFromTimestamp($this['repeat_end'])->addDays(-1)->format('Y-m-d\TH:i:s.v\Z');
         return [
             'id' => $this['uuid'],
             'title' => $this['title'],
