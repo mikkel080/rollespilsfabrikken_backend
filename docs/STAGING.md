@@ -137,13 +137,19 @@ printf 'User-agent: *\nDisallow: /\n' > public/robots.txt   # keep search engine
 ```
 If you change `.env` later, run `$PHP84 artisan config:cache` again.
 
-## 9. Cron for staging (SSH, `crontab -e`)
+## 9. Cron for staging (SSH)
 
-Add this line below the forum's line (leave the forum's line unchanged):
+Always change the crontab **through a file**: on this server `( crontab -l; echo … ) | crontab -` installed an empty list
+plus the new line and dropped the forum's line (2026-12-01). Back up, write the new list to a file, check it, install it:
 
-```text
-* * * * * cd /var/www/rollespilsfabrikken.dk/test && /usr/bin/php84 artisan schedule:run >> storage/logs/queue.log 2>&1
+```bash
+crontab -l > ~/crontab.before-staging
+cp ~/crontab.before-staging ~/crontab.new
+echo '* * * * * cd /var/www/rollespilsfabrikken.dk/test && /usr/bin/php84 artisan schedule:run >> storage/logs/queue.log 2>&1' >> ~/crontab.new
+cat ~/crontab.new                 # the forum's line (unchanged) AND the test line
+crontab ~/crontab.new && crontab -l
 ```
+If anything goes wrong: `crontab ~/crontab.before-staging` restores the previous list.
 
 ## 10. Test
 
@@ -175,8 +181,11 @@ If the output is only the `AddType` line, the panel replaced the whole file: nev
 ## 12. Remove staging when you are done
 
 ```bash
-crontab -e                      # delete the test.rollespilsfabrikken.dk line
-rm -rf "${STG:?}"               # the folder with the copy of all uploads
+crontab -l > ~/crontab.before-removal
+grep -v 'rollespilsfabrikken.dk/test ' ~/crontab.before-removal > ~/crontab.new
+cat ~/crontab.new                 # must still contain the forum's line
+crontab ~/crontab.new && crontab -l
+rm -rf "${STG:?}"                 # the folder with the copy of all uploads
 ```
 In the control panel, delete the staging database (and the subdomain, if you no longer need it).
 

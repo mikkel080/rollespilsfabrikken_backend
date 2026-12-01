@@ -111,8 +111,12 @@ $PHP84 artisan config:cache && $PHP84 artisan route:cache && $PHP84 artisan view
 #    open the admin pages, check the footer shows the new version. Check the log:
 tail -n 50 storage/logs/laravel.log
 
-# 9. Cron: change the job to the PHP 8.4 binary (Simply.com control panel or crontab -e):
-#    * * * * * cd /var/www/rollespilsfabrikken.dk/forum.rollespilsfabrikken.dk && <PHP84> artisan schedule:run >> storage/logs/queue.log 2>&1
+# 9. Cron: the forum's job to the PHP 8.4 binary. Always through a file (on this server a "crontab -l | ... | crontab -"
+#    pipeline dropped the existing lines). Only the forum's line may change:
+crontab -l > ~/crontab.before-cutover
+sed 's#forum.rollespilsfabrikken.dk \&\& /usr/local/bin/php artisan#forum.rollespilsfabrikken.dk \&\& /usr/bin/php84 artisan#' ~/crontab.before-cutover > ~/crontab.new
+diff ~/crontab.before-cutover ~/crontab.new   # exactly one line differs: /usr/local/bin/php -> /usr/bin/php84
+crontab ~/crontab.new && crontab -l
 
 # 10. Open.
 $PHP84 artisan up
@@ -146,7 +150,7 @@ mv $OLD/storage/legacy-index/*.index $OLD/storage/
 (cd $OLD && $PHP74 artisan down)    # the old version's maintenance page
 cd $PARENT && mv forum.rollespilsfabrikken.dk $REL.failed && mv forum.rollespilsfabrikken.dk.old forum.rollespilsfabrikken.dk
 # The old folder's .htaccess has no PHP line, so it runs on the account's PHP 7.4 again.
-# Cron: back to /usr/local/bin/php (crontab -e).
+crontab ~/crontab.before-cutover && crontab -l   # cron back to /usr/local/bin/php (the list saved in B.9)
 cd $SITE && $PHP74 artisan cache:clear && $PHP74 artisan view:clear && $PHP74 artisan up
 ```
 The added database column stays (the old version ignores it); posts and comments written in the meantime are kept.
