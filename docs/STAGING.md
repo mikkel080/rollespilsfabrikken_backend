@@ -21,14 +21,14 @@ Staging holds a copy of all members' data: keep it only as long as you test, the
   STG=/var/www/rollespilsfabrikken.dk/test
   SITE=/var/www/rollespilsfabrikken.dk/forum.rollespilsfabrikken.dk
   PHP84=/usr/bin/php84
-  REL=<release folder name, e.g. rfab-release-20261201-135215>
+  REL=<release folder name, e.g. rfab-release-20261201-141935>
   ```
 
 ## 1. Check the subdomain (SSH)
 
 ```bash
 ls -la /var/www/rollespilsfabrikken.dk | grep -i test   # the subdomain's folder
-ls -la "$STG"                                           # expected: only Simply.com's index.html
+ls -la "$STG"                                           # expected: Simply.com's index.html and the panel's .htaccess
 F="rfab-check-$RANDOM$RANDOM.php"
 echo '<?php echo "DOCUMENT_ROOT=", $_SERVER["DOCUMENT_ROOT"], "\nWEB_PHP=", PHP_VERSION, "\n";' > "$STG/$F"
 curl -s "https://test.rollespilsfabrikken.dk/$F"; rm -f "$STG/$F"
@@ -63,6 +63,7 @@ cd /var/www/rollespilsfabrikken.dk
 tar xzf ~/$REL.tar.gz
 (cd $REL && sha256sum -c --quiet SHA256SUMS) && echo "release files OK"
 rm -rf "${STG:?}" && mv "$REL" "$STG"       # the folder only held Simply.com's placeholder page (step 1)
+grep "^AddType" "$STG/.htaccess"           # the release's own PHP 8.4 line (the panel's line went with the old folder)
 ```
 
 ## 6. Copy production's files and database (SSH; production is only read)
@@ -143,7 +144,20 @@ Add this line below the forum's line (leave the forum's line unchanged):
 
 Everything you do here only changes the staging copy.
 
-## 11. Remove staging when you are done
+## 11. Control-panel test (tells us whether the panel keeps other lines in `.htaccess`)
+
+The release's root `.htaccess` holds the routing rules **and** the PHP 8.4 line. The control panel writes this file when
+the PHP version changes; this test shows whether it keeps the rest. Do it after the tests above pass:
+
+```bash
+cp "$STG/.htaccess" ~/stg-htaccess-release      # backup of the release's file
+# Control panel: set test.rollespilsfabrikken.dk to PHP 8.3, then back to 8.4. Then:
+cat "$STG/.htaccess"                             # send me this output
+cp ~/stg-htaccess-release "$STG/.htaccess" && rm ~/stg-htaccess-release   # restore the release's file
+```
+If the output is only the `AddType` line, the panel replaced the whole file: never use it for the forum's PHP version.
+
+## 12. Remove staging when you are done
 
 ```bash
 crontab -e                      # delete the test.rollespilsfabrikken.dk line

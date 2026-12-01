@@ -19,9 +19,13 @@ REL=rfab-release-<stamp>          # the release folder name
 ```
 
 > **Web root and PHP.** The site's web root is its folder (the Laravel root), not `public/`. The release brings its own
-> root `.htaccess` (files in `public/` are served from there, everything else goes to Laravel; nothing else is reachable),
-> so nothing changes in the control panel except the PHP version, which is set **per subdomain**: only
-> forum.rollespilsfabrikken.dk is switched; rollespilsfabrikken.dk and its other subdomains are not affected.
+> root `.htaccess`: files in `public/` are served from there, everything else goes to Laravel, nothing else is reachable,
+> and its first line `AddType application/x-httpd-php84 .php` selects PHP 8.4 for that folder (the account default is
+> 7.4 via `~/.phpversion`; this is the same line the control panel writes). So **the folder swap is the PHP switch**:
+> no control-panel step, and a rollback to the old folder (no such line) is back on 7.4 by itself.
+> **Don't change the forum's PHP version in the control panel**: it writes the folder's `.htaccess` (on staging the file
+> afterwards held only its one line). Unless the staging test in `docs/STAGING.md` step 11 shows it keeps the other
+> lines, that could remove the routing rules.
 
 ## A. Before the day
 
@@ -75,20 +79,19 @@ mysqldump --single-transaction --no-tablespaces -h <DB_HOST> -u <DB_USERNAME> -p
 tar czf ~/cutover-backup/storage.tar.gz -C $SITE storage
 cp $SITE/.env ~/cutover-backup/env
 
-# 4. Move the data into the new release and close it too (PHP 8.4), so it stays closed after the switch.
+# 4. Move the data into the new release and close it too (PHP 8.4), so it is closed the moment it goes live.
 mv $SITE/storage $PARENT/$REL/storage
 rm -f $PARENT/$REL/storage/framework/down                        # the old version's maintenance flag
 mkdir -p $PARENT/$REL/storage/legacy-index
 mv $PARENT/$REL/storage/*.index $PARENT/$REL/storage/legacy-index/  # old search indexes, kept for a rollback
 cd $PARENT/$REL && $PHP84 artisan down --secret="<long random string>"
 
-# 5. Swap the folders.
+# 5. Swap the folders. This also switches PHP: the new folder's .htaccess selects 8.4.
 cd $PARENT && mv forum.rollespilsfabrikken.dk forum.rollespilsfabrikken.dk.old && mv $REL forum.rollespilsfabrikken.dk
 
-# 6. Straight away, in the Simply.com control panel: switch the subdomain forum.rollespilsfabrikken.dk (only this one)
-#    to PHP 8.4.
-#    Between 5 and 6 visitors get an error page instead of the maintenance page (the new version, including its
-#    maintenance page, needs PHP 8), so do these two right after each other.
+# 6. Check: the site answers 503 with Laravel 13's maintenance page (it only works on PHP 8, so this proves 8.4 is on).
+#    Do not touch the PHP setting in the control panel.
+curl -s -o /dev/null -w "%{http_code}\n" https://forum.rollespilsfabrikken.dk/
 
 # 7. Upgrade steps (PHP 8.4).
 cd $SITE
@@ -122,6 +125,7 @@ $PHP84 artisan up
   (`tail -n 20 storage/logs/queue.log`; cron runs `queue:work`). Mail: use "Glemt password" for your own account and
   check the mail arrives. Check `storage/logs/laravel.log` during the first hour.
 - Ask a few members to log in (their existing logins stay valid; no one has to log in again).
+- Leave the forum's PHP setting in the control panel alone, whatever it shows (see the note at the top).
 - After a few weeks without problems: delete `forum.rollespilsfabrikken.dk.old`, `storage/legacy-index/` and the
   backups on the server (keep your downloaded copies). Merge the upgrade branches into `master` in both repos so
   GitHub matches what runs.
@@ -133,16 +137,17 @@ If something is wrong and cannot be fixed quickly:
 ```bash
 cd $SITE && $PHP84 artisan down
 $PHP84 artisan queue:work --stop-when-empty --force   # jobs written by the new version cannot run on the old one
-cd $PARENT
-mv forum.rollespilsfabrikken.dk $REL.failed && mv forum.rollespilsfabrikken.dk.old forum.rollespilsfabrikken.dk
-mv $REL.failed/storage forum.rollespilsfabrikken.dk/storage
-cd $SITE
-rm -f storage/framework/maintenance.php storage/*.index
-mv storage/legacy-index/*.index storage/
-$PHP74 artisan down                # the old version's maintenance flag (replaces the new one's)
-# Straight away: control panel back to PHP 7.4 (until then visitors may see an error page).
-# Cron: back to /usr/local/bin/php.
-$PHP74 artisan cache:clear && $PHP74 artisan view:clear && $PHP74 artisan up
+OLD=$PARENT/forum.rollespilsfabrikken.dk.old
+# Prepare the old folder completely before it goes live again. From the next line until the swap, visitors get an
+# error page (the live folder has no storage/), so run these lines straight after each other.
+mv $SITE/storage $OLD/storage
+rm -f $OLD/storage/framework/maintenance.php $OLD/storage/framework/down $OLD/storage/*.index
+mv $OLD/storage/legacy-index/*.index $OLD/storage/
+(cd $OLD && $PHP74 artisan down)    # the old version's maintenance page
+cd $PARENT && mv forum.rollespilsfabrikken.dk $REL.failed && mv forum.rollespilsfabrikken.dk.old forum.rollespilsfabrikken.dk
+# The old folder's .htaccess has no PHP line, so it runs on the account's PHP 7.4 again.
+# Cron: back to /usr/local/bin/php (crontab -e).
+cd $SITE && $PHP74 artisan cache:clear && $PHP74 artisan view:clear && $PHP74 artisan up
 ```
 The added database column stays (the old version ignores it); posts and comments written in the meantime are kept.
 Restore `~/cutover-backup/db.sql.gz` only if data was damaged (that loses everything written since step 3).
