@@ -119,9 +119,9 @@ if [ "$apache" = 1 ]; then
   done
   check "GET /storage/smoke.txt -> served through public/storage" '[ "$(curl -s "$base/storage/smoke.txt")" = smoke-public-file ]'
   check "avatar_url and other URLs contain no /public/" '! grep -q "/public/" <<< "$user$forums$calendars"'
-  location="$(curl -s -o /dev/null -w "%{redirect_url}" "$base/api/forum/")"
-  check "trailing-slash redirect stays clean (/api/forum/ -> $location)" '[ "$location" = "$base/api/forum" ]'
-  check "GET /index.php is the app, not a file listing (200)" '[ "$(code "$base/index.php")" = 200 ]'
+  # Laravel 7 (server.php) answered /api/forum/ directly; a redirect to /public/... must never happen.
+  slash="$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "${auth[@]}" "$base/api/forum/" || true)"
+  check "GET /api/forum/ (trailing slash) -> 200, no redirect (got: $slash)" '[ "$slash" = "200 " ]'
 fi
 
 check "GET /api/auth/logout -> 200" '[ "$(code "${auth[@]}" "$base/api/auth/logout")" = 200 ]'

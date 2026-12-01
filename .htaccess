@@ -1,7 +1,7 @@
 # Simply.com serves each (sub)domain from its own folder, which is this Laravel root, not public/.
-# Every request is handed to public/; public/.htaccess then sends anything that is not a file to index.php.
+# Same behaviour as Laravel 7's root .htaccess + server.php (which Laravel 13 no longer has):
+# files that exist in public/ are served from there, everything else goes to Laravel's front controller.
 # Nothing outside public/ (.env, storage/, vendor/, config/) can be reached this way.
-# (Replaces Laravel 7's root .htaccess + server.php, which Laravel 13 no longer has.)
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -9,7 +9,12 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+    # Files in public/ (built frontend, icons, fonts, the storage link for avatars).
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
     RewriteRule ^(.*)$ public/$1 [L]
+
+    # Everything else: Laravel (the SPA shell at /, the API under /api).
+    RewriteRule ^ public/index.php [L]
 </IfModule>
 
 # Without mod_rewrite, serve nothing from this folder rather than expose it.
