@@ -12,9 +12,10 @@ Names used below (adjust if the server differs):
 ```bash
 PARENT=/var/www/rollespilsfabrikken.dk
 SITE=$PARENT/forum.rollespilsfabrikken.dk
-PHP74=/usr/local/bin/php          # what cron uses today (PHP 7.4.33)
-PHP84=/usr/bin/php84              # PHP 8.4.28 with all needed extensions (checked 2026-11-29); use the explicit
-                                  # binary, not /usr/bin/php, which is the host's default and may change
+PHP74=/opt/remi/php74/root/usr/bin/php   # PHP 7.4.33, what the old forum's cron uses (pinned 2026-12-01)
+PHP84=/usr/bin/php84              # PHP 8.4.28 with all needed extensions (checked 2026-11-29)
+# Always use these explicit binaries. Plain `php` (/usr/local/bin/php) follows the account default, which is 8.4
+# since 2026-12-01, so it must not run the old forum's artisan; /usr/bin/php is the host's default and may change.
 REL=rfab-release-<stamp>          # the release folder name
 ```
 
@@ -118,8 +119,8 @@ tail -n 50 storage/logs/laravel.log
 # 9. Cron: the forum's job to the PHP 8.4 binary. Always through a file (on this server a "crontab -l | ... | crontab -"
 #    pipeline dropped the existing lines). Only the forum's line may change:
 crontab -l > ~/crontab.before-cutover
-sed 's#forum.rollespilsfabrikken.dk \&\& /usr/local/bin/php artisan#forum.rollespilsfabrikken.dk \&\& /usr/bin/php84 artisan#' ~/crontab.before-cutover > ~/crontab.new
-diff ~/crontab.before-cutover ~/crontab.new   # exactly one line differs: /usr/local/bin/php -> /usr/bin/php84
+sed 's#forum.rollespilsfabrikken.dk \&\& /opt/remi/php74/root/usr/bin/php artisan#forum.rollespilsfabrikken.dk \&\& /usr/bin/php84 artisan#' ~/crontab.before-cutover > ~/crontab.new
+diff ~/crontab.before-cutover ~/crontab.new   # exactly one line differs: /opt/remi/php74/root/usr/bin/php -> /usr/bin/php84
 crontab ~/crontab.new && crontab -l
 
 # 10. Open.
@@ -154,7 +155,7 @@ mv $OLD/storage/legacy-index/*.index $OLD/storage/
 (cd $OLD && $PHP74 artisan down)    # the old version's maintenance page
 cd $PARENT && mv forum.rollespilsfabrikken.dk $REL.failed && mv forum.rollespilsfabrikken.dk.old forum.rollespilsfabrikken.dk
 # The old folder's .htaccess still has its 7.4 line (AddType application/x-httpd-php74 .php), so it runs on 7.4 again.
-crontab ~/crontab.before-cutover && crontab -l   # cron back to /usr/local/bin/php (the list saved in B.9)
+crontab ~/crontab.before-cutover && crontab -l   # cron back to the 7.4 binary (the list saved in B.9)
 cd $SITE && $PHP74 artisan cache:clear && $PHP74 artisan view:clear && $PHP74 artisan up
 ```
 The added database column stays (the old version ignores it); posts and comments written in the meantime are kept.
