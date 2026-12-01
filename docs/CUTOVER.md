@@ -12,20 +12,24 @@ Names used below (adjust if the server differs):
 ```bash
 PARENT=/var/www/rollespilsfabrikken.dk
 SITE=$PARENT/forum.rollespilsfabrikken.dk
-PHP74=/usr/local/bin/php          # what cron uses today (prod-facts: PHP 7.4.33)
-PHP84=<path of the PHP 8.4 CLI>   # find it in A.2
+PHP74=/usr/local/bin/php          # what cron uses today (PHP 7.4.33)
+PHP84=/usr/bin/php84              # PHP 8.4.28 with all needed extensions (checked 2026-11-29); use the explicit
+                                  # binary, not /usr/bin/php, which is the host's default and may change
 REL=rfab-release-<stamp>          # the release folder name
 ```
+
+> **Web root and PHP.** The site's web root is its folder (the Laravel root), not `public/`. The release brings its own
+> root `.htaccess` (files in `public/` are served from there, everything else goes to Laravel; nothing else is reachable),
+> so nothing changes in the control panel except the PHP version, which is set **per subdomain**: only
+> forum.rollespilsfabrikken.dk is switched; rollespilsfabrikken.dk and its other subdomains are not affected.
 
 ## A. Before the day
 
 1. **S8 is done on the live site**: `APP_DEBUG=false`, `APP_ENV=production` in `$SITE/.env`.
-2. **PHP 8.4 on the command line.** `ls -l /usr/local/bin/php*`, then `<candidate> -v` for each. Note the 8.4 path as
-   `PHP84`. Check its extensions: `$PHP84 -m` must list `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`, `imagick`
-   (or set `IMAGE_DRIVER=gd` in `.env`), `intl`, `bcmath`, `sodium`, `tokenizer`, `xml`, `ctype`, `zip`.
+2. **PHP 8.4 on the command line** is `/usr/bin/php84` with all needed extensions (checked 2026-11-29).
 3. **Rehearsal passed** (`tools/prod-copy/README.md`): 0 unexpected differences, 0 attachments failing only in the
    new version, Markdown differences on real posts reviewed.
-4. **Staging passed** (section E), including mail through the queue and a manual click-through of CLAUDE.md §7.
+4. **Staging passed** (`docs/STAGING.md`), including the queue, a mail in the log and a manual click-through of CLAUDE.md §7.
 5. **Release built and smoke-tested** (`tools/release/README.md`), production build (no `--api-base-url`). Upload the
    `.tar.gz` to your home folder on the server (SFTP) and unpack it next to the site, while the site is still live:
 
@@ -44,9 +48,11 @@ REL=rfab-release-<stamp>          # the release folder name
    diff <(cd $SITE && ls -A) <(cd $PARENT/$REL && ls -A)
    diff <(cd $SITE/public && find . -path ./storage -prune -o -print | sort) <(cd $PARENT/$REL/public && find . | sort)
    ```
-   Expected only in the old folder: `storage`, the old frontend build (`public/js`, `public/css`), the old
-   `package.json`/`webpack.mix.js`/`resources/js` leftovers, `public/storage`. Copy anything else you recognise
-   as needed (e.g. a root `.htaccess`, a site-verification file) into the release.
+   Expected only in the old folder, **do not copy**: `storage`, `server.php` (Laravel 7's router, replaced by the new
+   root `.htaccess`), the root `index.html` (Simply.com's placeholder page), `.git`, `.idea`, `tests`, `phpunit.xml`,
+   `.styleci.yml`, `.editorconfig`, `perms.sh`, `package.json`, `webpack.mix.js`, the old frontend build
+   (`public/js`, `public/css`), `public/storage` (recreated by `storage:link`). The root `.htaccess` exists in both:
+   **keep the release's**. Copy anything else you recognise as needed (e.g. a site-verification file).
 7. **Check you can rename the site folder** (`mv` inside `$PARENT`). If Simply.com does not allow it, use the
    in-place variant in section D.
 
@@ -79,7 +85,8 @@ cd $PARENT/$REL && $PHP84 artisan down --secret="<long random string>"
 # 5. Swap the folders.
 cd $PARENT && mv forum.rollespilsfabrikken.dk forum.rollespilsfabrikken.dk.old && mv $REL forum.rollespilsfabrikken.dk
 
-# 6. Straight away, in the Simply.com control panel: switch forum.rollespilsfabrikken.dk to PHP 8.4.
+# 6. Straight away, in the Simply.com control panel: switch the subdomain forum.rollespilsfabrikken.dk (only this one)
+#    to PHP 8.4.
 #    Between 5 and 6 visitors get an error page instead of the maintenance page (the new version, including its
 #    maintenance page, needs PHP 8), so do these two right after each other.
 
@@ -110,8 +117,10 @@ $PHP84 artisan up
 
 ## C. After opening
 
-- Write a comment on a test post: the notification is queued and the `jobs` table is empty again within a minute or
-  two (cron runs `queue:work`). Check `storage/logs/laravel.log` and `storage/logs/queue.log` during the first hour.
+- From your computer: `bash tools/release/check-site.sh https://forum.rollespilsfabrikken.dk` (all checks pass).
+- Write and delete a test post: its search-index job is queued and processed within a minute or two
+  (`tail -n 20 storage/logs/queue.log`; cron runs `queue:work`). Mail: use "Glemt password" for your own account and
+  check the mail arrives. Check `storage/logs/laravel.log` during the first hour.
 - Ask a few members to log in (their existing logins stay valid; no one has to log in again).
 - After a few weeks without problems: delete `forum.rollespilsfabrikken.dk.old`, `storage/legacy-index/` and the
   backups on the server (keep your downloaded copies). Merge the upgrade branches into `master` in both repos so
@@ -143,20 +152,6 @@ files into a sibling folder and copy the release's files into `$SITE` (`cp -a $P
 `$SITE/storage` and `$SITE/.env` (the new `.env` from A.5 replaces the old one). Rollback is then the reverse with the
 old files.
 
-## E. Staging (rehearse the above on Simply.com first)
+## E. Staging
 
-1. In the control panel: create a subdomain, e.g. `forum-test.rollespilsfabrikken.dk`, on **PHP 8.4**, with its
-   document root at `<folder>/public`, and a new, empty database with its own user.
-2. Build a staging release: `bash tools/release/build-release.sh --api-base-url https://forum-test.rollespilsfabrikken.dk`.
-   Upload and unpack it into the subdomain folder (`tar xzf ... --strip-components=1 -C <folder>`), check `SHA256SUMS`.
-3. Data: load a fresh production dump into the staging database; copy production's `storage/app` into
-   `<folder>/storage/app` and create `storage/framework/{cache/data,sessions,views}` and `storage/logs`.
-4. `.env`: a copy of production's, with `APP_URL` and `CORS_ALLOWED_ORIGINS` set to the staging URL, the staging DB
-   settings, the **same `APP_KEY`**, and **`MAIL_DRIVER=log` and `MAIL_MAILER=log`** so no member gets mail from staging.
-5. Run B.7 (migrate, storage:link, cache, indexes, caches) with the 8.4 CLI. Upload `tools/prod-facts/prod-facts.php`,
-   run it with the 8.4 CLI (it checks the extensions and that `APP_KEY` decrypts an attachment), delete it again.
-6. Add a cron job for the staging folder with the 8.4 CLI, write a comment, and check the notification mail appears in
-   `storage/logs/laravel.log` (that proves the queue and mail templates on the server).
-7. Click through CLAUDE.md §7 as a member, a moderator and an admin (log in with your own account; the passwords are
-   copies of production's).
-8. Afterwards delete the staging site, its database, folder and cron job: it is a full copy of the members' data.
+Rehearse sections B.7, C and the release swap on test.rollespilsfabrikken.dk first: see `docs/STAGING.md`.

@@ -8,8 +8,9 @@ manual steps (copy `dist/` by FTP, paste `index.html` into the Blade view).
 ```bash
 # from the backend repo; both repos checked out on the branches to release, everything committed
 bash tools/release/build-release.sh                       # production
-bash tools/release/build-release.sh --api-base-url https://forum-test.rollespilsfabrikken.dk   # staging build
-bash tools/release/smoke-release.sh ../releases/rfab-release-<stamp>.tar.gz                     # check it locally
+bash tools/release/build-release.sh --api-base-url https://test.rollespilsfabrikken.dk   # staging build
+bash tools/release/smoke-release.sh ../releases/rfab-release-<stamp>.tar.gz --apache   # check it locally, as on the server
+bash tools/release/check-site.sh https://test.rollespilsfabrikken.dk                   # check a deployed site from outside
 ```
 
 - Built from the committed `HEAD` of both repos (uncommitted changes are refused, or ignored with `--allow-dirty`).
@@ -20,5 +21,12 @@ bash tools/release/smoke-release.sh ../releases/rfab-release-<stamp>.tar.gz     
   moved into the new release, see `docs/CUTOVER.md`), tests, tools, Docker files, `perms.sh`.
 - `smoke-release.sh` unpacks the archive in a Linux PHP 8.4 container against the local test stack: checksums, no dev
   packages, no pending migrations, `config/route/view:cache`, then `/` (Blade) must be byte-identical to `index.html`,
-  assets load, login and API calls work, nothing logged as an error.
+  assets load, login and API calls work, nothing logged as an error. With `--apache` it serves the release the way
+  Simply.com does (web root = the release folder, so the root `.htaccess` is used) and also checks that nothing outside
+  `public/` is reachable (`.env`, logs, `vendor/`), avatars come through the `storage` link, and no URL contains `/public`.
+  Pass `--api-base-url` for a staging build.
+- `check-site.sh` checks a deployed site from outside, read-only, without logging in: the page and its assets, the API's
+  401 answer, no `/public` redirect, no debug endpoint, none of the private files reachable.
+- The root `.htaccess` replaces Laravel 7's root `.htaccess` + `server.php`: on Simply.com the web root is the folder
+  itself, so it serves files from `public/` and sends everything else to `public/index.php`.
 - Takes about 4 minutes (Composer and npm caches make later builds faster). Needs git, docker, tar, sha256sum.
