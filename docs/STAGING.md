@@ -18,7 +18,7 @@ Staging holds a copy of all members' data: keep it only as long as you test, the
 - In every new SSH session, set these first (adjust `STG` if step 1 shows another folder):
 
   ```bash
-  STG=/var/www/rollespilsfabrikken.dk/test.rollespilsfabrikken.dk
+  STG=/var/www/rollespilsfabrikken.dk/test
   SITE=/var/www/rollespilsfabrikken.dk/forum.rollespilsfabrikken.dk
   PHP84=/usr/bin/php84
   REL=<release folder name, e.g. rfab-release-20261201-135215>
@@ -31,7 +31,7 @@ ls -la /var/www/rollespilsfabrikken.dk | grep -i test   # the subdomain's folder
 ls -la "$STG"                                           # expected: only Simply.com's index.html
 F="rfab-check-$RANDOM$RANDOM.php"
 echo '<?php echo "DOCUMENT_ROOT=", $_SERVER["DOCUMENT_ROOT"], "\nWEB_PHP=", PHP_VERSION, "\n";' > "$STG/$F"
-curl -s "http://test.rollespilsfabrikken.dk/$F"; rm -f "$STG/$F"
+curl -s "https://test.rollespilsfabrikken.dk/$F"; rm -f "$STG/$F"
 ```
 Expected: `DOCUMENT_ROOT` is the folder in `$STG`, and `WEB_PHP=8.4.…`. Stop and ask if not.
 
@@ -126,7 +126,7 @@ If you change `.env` later, run `$PHP84 artisan config:cache` again.
 Add this line below the forum's line (leave the forum's line unchanged):
 
 ```text
-* * * * * cd /var/www/rollespilsfabrikken.dk/test.rollespilsfabrikken.dk && /usr/bin/php84 artisan schedule:run >> storage/logs/queue.log 2>&1
+* * * * * cd /var/www/rollespilsfabrikken.dk/test && /usr/bin/php84 artisan schedule:run >> storage/logs/queue.log 2>&1
 ```
 
 ## 10. Test
