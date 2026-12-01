@@ -134,6 +134,7 @@ if [ "$apache" = 1 ]; then
 fi
 
 check "GET /api/auth/logout -> 200" '[ "$(code "${auth[@]}" "$base/api/auth/logout")" = 200 ]'
+check "root .htaccess selects PHP 8.4 (the line Simply.com's panel uses)" 'docker exec "$container" grep -q "^AddType application/x-httpd-php84 .php" '"$appdir"'/.htaccess'
 check "no errors in storage/logs" '! docker exec "$container" sh -c "cat '"$appdir"'/storage/logs/*.log 2>/dev/null" | grep -q "\.ERROR"'
 
 docker rm -f "$container" >/dev/null

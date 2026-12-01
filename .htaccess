@@ -1,3 +1,9 @@
+# PHP 8.4 for this folder. Simply.com's account default is PHP 7.4 (~/.phpversion); this is the line its control
+# panel writes when a subdomain is set to 8.4. Shipping it here means the PHP version switches together with the
+# release folder (and a rollback to the old folder falls back to 7.4). Don't change the forum's PHP version in the
+# control panel: it rewrites this file (see docs/CUTOVER.md).
+AddType application/x-httpd-php84 .php
+
 # Simply.com serves each (sub)domain from its own folder, which is this Laravel root, not public/.
 # Same behaviour as Laravel 7's root .htaccess + server.php (which Laravel 13 no longer has):
 # files that exist in public/ are served from there, everything else goes to Laravel's front controller.
