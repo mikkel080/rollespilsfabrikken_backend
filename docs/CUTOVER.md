@@ -52,8 +52,12 @@ REL=rfab-release-<stamp>          # the release folder name
 6. **Look for server-only files** the release would not carry over:
 
    ```bash
-   diff <(cd $SITE && ls -A) <(cd $PARENT/$REL && ls -A)
-   diff <(cd $SITE/public && find . -path ./storage -prune -o -print | sort) <(cd $PARENT/$REL/public && find . | sort)
+   # Through files: Simply.com's CageFS has no /dev/fd, so diff <(...) <(...) fails there.
+   (cd $SITE && ls -A) > ~/ls-old.txt; (cd $PARENT/$REL && ls -A) > ~/ls-new.txt
+   diff ~/ls-old.txt ~/ls-new.txt
+   (cd $SITE/public && find . -path ./storage -prune -o -print | sort) > ~/pub-old.txt; (cd $PARENT/$REL/public && find . | sort) > ~/pub-new.txt
+   diff ~/pub-old.txt ~/pub-new.txt
+   rm ~/ls-old.txt ~/ls-new.txt ~/pub-old.txt ~/pub-new.txt
    ```
    Expected only in the old folder, **do not copy**: `storage`, `server.php` (Laravel 7's router, replaced by the new
    root `.htaccess`), the root `index.html` (Simply.com's placeholder page), `.git`, `.idea`, `tests`, `phpunit.xml`,
